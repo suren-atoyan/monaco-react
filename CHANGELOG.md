@@ -1,5 +1,52 @@
 ### Versions
 
+## Unreleased (4.8.0)
+
+###### _Editor_
+
+- fix: a defined `value` always wins over `defaultValue`, an empty string included (`value=""` used to show `defaultValue`)
+- change: mounting on a `path` whose model already exists (kept with `keepCurrentModel`, or created by the application) writes a defined `value` into that model, as one undoable edit, instead of showing the model's old content (#799). If you pass `value` only as the initial text and rely on the kept model, pass `defaultValue` instead
+- fix: a `language` prop is applied to an existing model on a `path` switch too
+- fix: an editor without a `path` no longer attaches to an unrelated `file:///` model, and no longer disposes it on unmount
+- fix: two editors on the same `path`: unmounting one no longer disposes the model under the other (#417); the last editor to unmount disposes it, as before
+- fix: `options.model` no longer leaves a second, orphan model behind
+- fix: `keepCurrentModel` and `saveViewState` are read at unmount, not at mount; the view state is saved for the model that is actually shown (#344)
+- fix: view states are kept per model and go away with the model (they were kept per path in a map that was shared by all editors and never emptied)
+- fix: removing the `onChange` prop removes the listener
+- fix: a `value` update on a read-only editor no longer calls `onChange` (#504)
+- fix: `value={null}` no longer throws on a read-only editor (#795)
+- fix: `onMount` / `beforeMount` replaced while monaco is loading: the latest ones are called (#435)
+- fix: `onMount` is never called with a `null` editor when effects reconnect (#809)
+- fix: under `<Activity>` (and Fast Refresh, and a Suspense boundary that suspends again in StrictMode) an uncontrolled editor keeps its text, cursor and scroll position across hide/show; undo history is not kept, unless the model is kept with `keepCurrentModel`
+- fix: `onValidate` compares whole URIs, not only their paths
+
+###### _DiffEditor_
+
+- fix: unmount no longer throws `TextModel got disposed before DiffEditorWidget model got reset` (#647)
+- fix: changing `originalModelPath` / `modifiedModelPath` changes the compared pair, not only what a pane shows
+- fix: works under `<Activity>`: it used to stay empty after hide/show and throw `InstantiationService has been disposed`; text typed into a side is kept unless the `original` / `modified` prop changed meanwhile
+- fix: `beforeMount` is called before the editor is created, as in `Editor`
+- fix: `keepCurrentOriginalModel` / `keepCurrentModifiedModel` are read at unmount; a model that another editor still shows is not disposed
+- docs: remove the `line` prop from the `DiffEditor` table (it never existed)
+
+###### _Layout (Editor and DiffEditor)_
+
+- fix: monaco is created in a container that has its real size (invisible, but laid out) instead of a `display: none` one; the original pane of a `DiffEditor` with `wordWrap: 'on'` wraps now (#671)
+- fix: an editor inside a flex or grid item shrinks with it; it used to grow only (#749, #346, #285). The container uses `contain: inline-size`; browsers without it (before 2022) behave as before. Shrinking in height still needs `min-height: 0` on the flex item
+
+###### _useMonaco_
+
+- fix: no unhandled `cancelation` rejection when the component unmounts before monaco has loaded (#440, #575)
+
+###### _Types and package_
+
+- fix: the `Monaco` type is imported from `monaco-editor` itself; with `monaco-editor` >= 0.55 and `moduleResolution: bundler | node16` it used to resolve to `any` (or fail with TS2307 under `skipLibCheck: false`) (#771). One configuration loses: legacy `moduleResolution: "node"` with `monaco-editor` 0.56 - 0.58, whose `typings` field points to a missing file; the README has the `paths` line for it
+- fix: the built entries start with `'use client'` (announced in 4.6.0, but the bundler had been dropping it), so `Editor` and `DiffEditor` can be imported into a Next.js Server Component (#526). Consequence: `loader.config()` / `loader.init()` called from a server file now fail (`loader.config is not a function`); call them from a client module
+- fix: the component types no longer use `React.JSX`, which `@types/react` older than 18.2 does not have (a regression of the release candidates)
+- package: only `dist` is published (9 files instead of 26); the bundle targets ES2020
+- package: remove the committed `demo/dist`, `tea.yaml` and `.npmignore`; refresh the lockfiles
+- dev: `typecheck`, `test:types` (the built types compiled as a consumer) and `check:package` scripts; a CI workflow; releases are published from a tag by a workflow with npm provenance
+
 ## 4.8.0-rc.3
 
 - package: update @monaco-editor/loader to the latest (v1.7.0)
