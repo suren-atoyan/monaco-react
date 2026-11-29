@@ -21,7 +21,7 @@ function MonacoContainer({
       {!isEditorReady && <Loading>{loading}</Loading>}
       <div
         ref={_ref}
-        style={{ ...styles.fullWidth, ...(!isEditorReady && styles.hide) }}
+        style={isEditorReady ? styles.fullWidth : styles.hidden}
         className={className}
       />
     </section>

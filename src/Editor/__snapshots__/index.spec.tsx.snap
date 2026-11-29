@@ -14,7 +14,7 @@ Object {
           Loading...
         </div>
         <div
-          style="width: 100%; display: none;"
+          style="position: absolute; top: 0px; right: 0px; bottom: 0px; left: 0px; visibility: hidden;"
         />
       </section>
     </div>
@@ -32,7 +32,7 @@ Object {
         Loading...
       </div>
       <div
-        style="width: 100%; display: none;"
+        style="position: absolute; top: 0px; right: 0px; bottom: 0px; left: 0px; visibility: hidden;"
       />
     </section>
   </div>,
