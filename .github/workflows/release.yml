@@ -1,0 +1,92 @@
+name: Release
+
+# Publishes to npm when a version tag is pushed.
+#
+# It uses npm trusted publishing: npmjs.com is told once that this workflow in
+# this repository may publish the package (package settings > Trusted
+# Publisher: repository, workflow file `release.yml`, environment `npm`). No
+# npm token is stored anywhere, and each release carries a provenance
+# attestation that ties the tarball to the commit it was built from.
+#
+# Two jobs, on purpose. `verify` runs the tools (lint, tests, the bundler): it
+# has no way to publish. `publish` can publish, and runs none of them: it only
+# uploads the tarball that `verify` packed. A dev dependency that turns hostile
+# can still spoil what it builds, but it never holds a publish credential.
+#
+# The `npm` environment is where a required reviewer goes, so a pushed tag
+# alone publishes nothing: the run waits, with the checks done and the tarball
+# attached to it, until the release is approved.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      dist-tag: ${{ steps.pack.outputs.dist-tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: The tag must be the version in package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      # the built types, compiled as a consumer would: bundler and NodeNext, skipLibCheck off
+      - run: npm run test:types
+      - run: npm run check:package
+      - name: Pack
+        id: pack
+        # a pre-release (4.8.0-rc.3) goes to the `next` dist-tag, never to `latest`
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/pack"
+          version=$(node -p "require('./package.json').version")
+          case "$version" in *-*) tag=next ;; *) tag=latest ;; esac
+          echo "dist-tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: ${{ runner.temp }}/pack/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      id-token: write # the OIDC token npm exchanges for a short-lived publish credential
+    steps:
+      # no checkout and no `npm ci`: nothing from the repository or its dependencies runs here
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: pack
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24 # ships npm 11; trusted publishing needs npm >= 11.5.1
+          registry-url: https://registry.npmjs.org
+      - name: Publish
+        env:
+          DIST_TAG: ${{ needs.verify.outputs.dist-tag }}
+        run: |
+          set -- pack/*.tgz
+          test "$#" -eq 1 && test -f "$1"
+          npm publish "$1" --provenance --access public --tag "$DIST_TAG" --ignore-scripts

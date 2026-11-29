@@ -1,17 +1,42 @@
 version: 2
+
+# One pull request per group and month instead of one per package and week.
+# Nothing is merged automatically: every update goes through CI and a review.
 updates:
-  - package-ecosystem: "npm"  # Change this for other languages (e.g., pip, cargo, etc.)
-    directory: "/"  # Location of the package file (e.g., package.json)
+  - package-ecosystem: npm
+    directory: /
     schedule:
-      interval: "weekly"  # Options: daily, weekly, monthly
-    open-pull-requests-limit: 10
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      # the toolchain: minor and patch updates together, majors one by one
+      development:
+        dependency-type: development
+        update-types: [minor, patch]
     commit-message:
-      prefix: "deps"
-      include: "scope"
-    labels:
-      - "dependencies"
-      - "bot"
-    assignees:
-      - "suren-atoyan"  # Assigns PRs to you or your team
-    reviewers:
-      - "suren-atoyan"  # Requests review from you
+      prefix: deps
+      include: scope
+    labels: [dependencies, bot]
+
+  - package-ecosystem: npm
+    directory: /demo
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      demo:
+        patterns: ['*']
+    commit-message:
+      prefix: deps(demo)
+    labels: [dependencies, bot]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
+    labels: [dependencies, bot]

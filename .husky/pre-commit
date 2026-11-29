@@ -1,1 +1,1 @@
-rm -rf ./lib && npm test && npm run lint
+npm run typecheck && npm run lint && npm test

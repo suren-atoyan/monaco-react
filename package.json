@@ -6,13 +6,19 @@
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
     "build": "tsup",
     "dev": "tsup --watch",
-    "prepublishOnly": "npm test && npm run lint && npm run build",
-    "prepare": "husky",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:types": "tsc -p test/types/tsconfig.bundler.json && tsc -p test/types/tsconfig.nodenext.json",
+    "check:package": "node scripts/check-package.mjs",
+    "prepublishOnly": "npm run typecheck && npm run lint && npm test && npm run build && npm run test:types && npm run check:package",
+    "prepare": "husky"
   },
   "repository": {
     "type": "git",
@@ -42,8 +48,8 @@
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.1",
-    "@typescript-eslint/eslint-plugin": "^8.46.0",
-    "@typescript-eslint/parser": "^8.46.0",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
     "eslint": "^9.37.0",
     "eslint-plugin-import": "^2.32.0",
     "globals": "^16.4.0",
@@ -54,7 +60,7 @@
     "react-dom": "^18.3.1",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@monaco-editor/loader": "^1.7.0"

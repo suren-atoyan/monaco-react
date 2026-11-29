@@ -14,7 +14,9 @@ export { Editor };
 export default Editor;
 
 // Monaco
-import type * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
+// the package's own entry: the deep `esm/vs/editor/editor.api` path is not in the
+// `exports` map that monaco-editor has shipped since 0.55, so it stops resolving there
+import type * as monaco from 'monaco-editor';
 export type Monaco = typeof monaco;
 
 // Default themes

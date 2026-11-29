@@ -4,11 +4,18 @@ on:
   schedule:
     - cron: '0 0 * * *' # Runs daily at midnight UTC
 
+permissions:
+  contents: read
+
 jobs:
   stale:
     runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+      actions: write # the action keeps its progress between runs in the cache
     steps:
-      - uses: actions/stale@v8
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
         with:
           days-before-stale: 180 # 6 months of inactivity
           days-before-close: 7 # Wait 7 more days before closing
