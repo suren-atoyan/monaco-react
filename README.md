@@ -1,6 +1,6 @@
 # @monaco-editor/react &middot; [![monthly downloads](https://img.shields.io/npm/dm/@monaco-editor/react)](https://www.npmjs.com/package/@monaco-editor/react) [![gitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/suren-atoyan/monaco-react/blob/master/LICENSE) [![npm version](https://img.shields.io/npm/v/@monaco-editor/react.svg?style=flat)](https://www.npmjs.com/package/@monaco-editor/react) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/suren-atoyan/monaco-react/pulls)
 
-<a href="http://monaco-react.surenatoyan.com/" target="_blank" rel="noreferrer">
+<a href="https://suren-atoyan.github.io/monaco-react/" target="_blank" rel="noreferrer">
   <img align="center" width="100%" height="auto" src="./playground/logo.svg" style="margin-bottom: 10px">
 </a>
 
@@ -29,7 +29,7 @@ The [monaco-editor](https://microsoft.github.io/monaco-editor/) is a well-known 
 
 #### Demo
 
-[Check it out!](https://monaco-react.surenatoyan.com/)
+[Check it out!](https://suren-atoyan.github.io/monaco-react/)
 
 ## Documentation
 
