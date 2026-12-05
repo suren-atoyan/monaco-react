@@ -22,7 +22,7 @@ const examples = {
     **With this solution, you don't need webpack configuration files and it works great with React apps created by CRA or anything else.**
     
     #### Demo
-    [Check it out!](https://monaco-react.surenatoyan.com/)
+    [Check it out!](https://suren-atoyan.github.io/monaco-react/)
     
     ## Documentation
     
@@ -594,7 +594,7 @@ const examples = {
     The [monaco-editor](https://microsoft.github.io/monaco-editor/) is a well-known web technology based code editor that powers [VS Code](https://code.visualstudio.com/). This library handles the setup process of the \`monaco-editor\` and provides a clean \`API\` to interact with \`monaco\` from any \`React\` environment
     
     #### Demo
-    [Check it out!](https://monaco-react.surenatoyan.com/)
+    [Check it out!](https://suren-atoyan.github.io/monaco-react/)
     
     ## Documentation
     
